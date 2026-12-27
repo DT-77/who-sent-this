@@ -1,0 +1,29 @@
+Delivered-To: jo@freemail.example
+Received: by 2002:a05:6a10:8c0a:b0:3a1:77f2:9d01 with SMTP id k10csp1201;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+X-Received: by 2002:a05:6000:1866:b0:42b:3ed2:c079 with SMTP id d6mr100;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+Return-Path: <talk-bounces@lists.openmaps.example>
+Received: from lists.openmaps.example (lists.openmaps.example. [198.51.100.50])
+        by mx.google.com with ESMTPS id a1si500 for <jo@freemail.example>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 21 Dec 2026 01:00:04 -0800 (PST)
+Received-SPF: pass (google.com: domain of talk-bounces@lists.openmaps.example) client-ip=198.51.100.50;
+Authentication-Results: mx.google.com;
+       dkim=fail header.i=@northbank.example header.s=s1;
+       spf=pass (google.com: domain of talk-bounces@lists.openmaps.example designates 198.51.100.50 as permitted sender) smtp.mailfrom=talk-bounces@lists.openmaps.example;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=northbank.example
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=northbank.example; s=s1;
+        h=from:to:subject:date; bh=bWFkZS11cA==; b=bWFkZS11cC1zaWduYXR1cmU=
+List-Id: Map talk <talk.lists.openmaps.example>
+List-Post: <mailto:talk@lists.openmaps.example>
+Reply-To: Map talk <talk@lists.openmaps.example>
+From: Ana Lim <ana.lim@northbank.example>
+To: talk@lists.openmaps.example
+Subject: [Talk] Branch on the map
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <108592859@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

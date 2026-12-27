@@ -1,0 +1,17 @@
+Return-path: <bob@riverside.example>
+Received: from mail.riverside.example ([192.0.2.77])
+	by mx.oakdoor.example with esmtps (TLS1.3) (Exim 4.98)
+	(envelope-from <bob@riverside.example>) id 1tO-000; Mon, 21 Dec 2026 09:00:03 +0000
+Authentication-Results: mx.oakdoor.example;
+	spf=pass smtp.mailfrom=riverside.example;
+	dkim=pass header.d=riverside.example header.s=s1 header.a=rsa-sha256;
+	dmarc=pass header.from=riverside.example
+From: Bob Tan <bob@riverside.example>
+To: info@oakdoor.example
+Subject: The gate
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <209770162@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

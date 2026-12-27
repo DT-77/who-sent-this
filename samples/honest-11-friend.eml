@@ -1,0 +1,28 @@
+Received: from AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10)
+ by DB9PR01MB0002.prod.exchangelabs.com with HTTPS; Mon, 21 Dec 2026 09:00:08 +0000
+Received: from DU2PR01CA0001.prod.exchangelabs.com (2603:10a6:10:3b::11) by
+ AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10) with Microsoft SMTP
+ Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.21.100.1; Mon, 21 Dec 2026 09:00:07 +0000
+Received: from DB1PEPF00000001.eurprd01.prod.outlook.com
+ (2603:10a6:10:3b:cafe::1) by DU2PR01CA0001.outlook.office365.com
+ (2603:10a6:10:3b::11) with Microsoft SMTP Server id 15.21.100.2 via Frontend
+ Transport; Mon, 21 Dec 2026 09:00:07 +0000
+Authentication-Results: spf=pass (sender IP is 198.51.100.80)
+ smtp.mailfrom=freemail.example; dkim=pass (signature was verified)
+ header.d=freemail.example;dmarc=pass action=none
+ header.from=freemail.example;compauth=pass reason=100
+Received: from out1.freemail.example (198.51.100.80) by
+ DB1PEPF00000001.mail.protection.outlook.com (10.167.8.1) with Microsoft SMTP
+ Server id 15.21.100.3 via Frontend Transport; Mon, 21 Dec 2026 09:00:06 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=freemail.example; s=s1;
+        h=from:to:subject:date; bh=bWFkZS11cA==; b=bWFkZS11cC1zaWduYXR1cmU=
+From: Mia K <mia.k@freemail.example>
+To: sam@harbour.example
+Subject: Dinner on Friday?
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <3141795576@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

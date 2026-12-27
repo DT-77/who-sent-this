@@ -1,0 +1,29 @@
+Received: from AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10) by
+ DB9PR01MB0002.prod.exchangelabs.com with HTTPS; Mon, 21 Dec 2026 09:00:08 +0000
+Received: from DUZPR01CA0001.prod.exchangelabs.com (2603:10a6:10:46a::1) by
+ AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10) with Microsoft SMTP
+ Server id 15.21.100.1; Mon, 21 Dec 2026 09:00:07 +0000
+Received: from DB1PEPF00000002.eurprd01.prod.outlook.com
+ (2603:10a6:10:46a:cafe::1) by DUZPR01CA0001.outlook.office365.com
+ (2603:10a6:10:46a::1) with Microsoft SMTP Server id 15.21.100.2; Mon, 21 Dec 2026 09:00:07 +0000
+Authentication-Results: spf=pass (sender IP is 40.107.22.90)
+ smtp.mailfrom=paperclip.example; dkim=pass (signature was verified)
+ header.d=paperclip.example;dmarc=pass action=none
+ header.from=paperclip.example;compauth=pass reason=100
+Received: from AM0PR02CU008.outbound.protection.outlook.com (40.107.22.90) by
+ DB1PEPF00000002.mail.protection.outlook.com (10.167.8.2) with Microsoft SMTP
+ Server id 15.21.100.3; Mon, 21 Dec 2026 09:00:06 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paperclip.example; s=s1;
+        h=from:to:subject:date; bh=bWFkZS11cA==; b=bWFkZS11cC1zaWduYXR1cmU=
+Received: from VI1PR01MB0009.eurprd01.prod.outlook.com (2603:10a6:800:1::9)
+ by AM0PR01MB0008.eurprd01.prod.outlook.com (2603:10a6:208:1::8) with
+ Microsoft SMTP Server id 15.21.100.4; Mon, 21 Dec 2026 09:00:04 +0000
+From: Kai Paper <kai@paperclip.example>
+To: sam@harbour.example
+Subject: Samples
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <3593432811@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

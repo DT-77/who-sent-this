@@ -1,0 +1,6 @@
+# Real emails and reports about them never go into Git. Only samples/ holds emails, all made up.
+*.eml
+*.msg
+!samples/*.eml
+report*.html
+__pycache__/

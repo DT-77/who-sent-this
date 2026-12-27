@@ -1,0 +1,23 @@
+Delivered-To: jo@freemail.example
+Received: by 2002:a05:6a10:8c0a:b0:3a1:77f2:9d01 with SMTP id k10csp1201;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+X-Received: by 2002:a05:6000:1866:b0:42b:3ed2:c079 with SMTP id d6mr100;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+Return-Path: <x@cheapvps.example>
+Received: from <img/src=x> (host5.cheapvps.example. [203.0.113.5])
+        by mx.google.com with ESMTPS id a1si500 for <jo@freemail.example>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 21 Dec 2026 01:00:04 -0800 (PST)
+Received-SPF: none (google.com: domain of x@cheapvps.example) client-ip=203.0.113.5;
+Authentication-Results: mx.google.com;
+       spf=none smtp.mailfrom=x@cheapvps.example
+Reply-To: <svg/onload=alert(1)>@freemail.example
+From: "<script>alert(1)</script>" <x@cheapvps.example>
+To: jo@freemail.example
+Subject: "><img src=https://track.example/p.png onerror=alert(1)>
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <3316107780@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

@@ -1,0 +1,34 @@
+Received: from AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10)
+ by DB9PR01MB0002.prod.exchangelabs.com with HTTPS; Mon, 21 Dec 2026 09:00:08 +0000
+Received: from DU2PR01CA0001.prod.exchangelabs.com (2603:10a6:10:3b::11) by
+ AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10) with Microsoft SMTP
+ Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.21.100.1; Mon, 21 Dec 2026 09:00:07 +0000
+Received: from DB1PEPF00000001.eurprd01.prod.outlook.com
+ (2603:10a6:10:3b:cafe::1) by DU2PR01CA0001.outlook.office365.com
+ (2603:10a6:10:3b::11) with Microsoft SMTP Server id 15.21.100.2 via Frontend
+ Transport; Mon, 21 Dec 2026 09:00:07 +0000
+Authentication-Results: spf=fail (sender IP is 198.51.100.90)
+ smtp.mailfrom=northbank.example; dkim=fail (body hash did not verify)
+ header.d=northbank.example;dmarc=fail action=oreject
+ header.from=northbank.example;compauth=none reason=451
+Received: from gw3.mailguard.example (198.51.100.90) by
+ DB1PEPF00000001.mail.protection.outlook.com (10.167.8.1) with Microsoft SMTP
+ Server id 15.21.100.3 via Frontend Transport; Mon, 21 Dec 2026 09:00:06 +0000
+Authentication-Results: gw3.mailguard.example;
+	dkim=pass header.d=northbank.example; spf=pass smtp.mailfrom=northbank.example;
+	dmarc=pass (p=reject) header.from=northbank.example
+Received: from mail.northbank.example (mail.northbank.example [192.0.2.10])
+	by gw3.mailguard.example with ESMTPS id 5fd;
+	Mon, 21 Dec 2026 09:00:02 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=northbank.example; s=s1;
+        h=from:to:subject:date; bh=bWFkZS11cA==; b=bWFkZS11cC1zaWduYXR1cmU=
+From: "Northbank" <alerts@northbank.example>
+To: sam@harbour.example
+Subject: Your December statement
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <2283398514@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

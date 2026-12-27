@@ -1,0 +1,72 @@
+file,kind,answer,what it is
+honest-01-bank.eml,honest,clear,"A bank statement, everything passes"
+honest-02-microsoft.eml,honest,clear,"An order, received by Microsoft 365"
+honest-03-small-server.eml,honest,clear,A small company with SPF only and no DMARC
+honest-04-newsletter.eml,honest,clear,"A newsletter sent through another company, set up well"
+honest-05-forwarded.eml,honest,clear,"Forwarded by an old school address. SPF breaks, the signature stays"
+honest-06-list-new-style.eml,honest,clear,A mailing list that writes its own address into the sender line
+honest-07-list-old-style.eml,honest,careful,A mailing list that keeps the first sender and changes the text
+honest-08-list-strict-sender.eml,honest,careful,"The same list, but the sender's company asks to refuse failures"
+honest-09-contact-form.eml,honest,careful,A contact form. The answer should go to the visitor
+honest-10-invoice-service.eml,honest,careful,A small company that uses an invoice service without setting it up
+honest-11-friend.eml,honest,clear,A friend with a free mailbox
+honest-12-colleague.eml,honest,unknown,"A colleague, sent inside the company without any check"
+honest-13-filter-in-front.eml,honest,fake,A company filter stands in front of Microsoft 365 and breaks the checks
+honest-14-slow.eml,honest,clear,A server that makes unknown senders wait. It took 9 hours
+honest-15-gmail-to-gmail.eml,honest,clear,From one Google mailbox to another
+honest-16-help-desk.eml,honest,clear,A shop whose answers go to its help desk service
+fake-01-bank.eml,fake,fake,"The bank's address, sent from a stranger's server"
+fake-02-bank-written-pass.eml,fake,fake,"The same, but the sender wrote ""all checks passed"" into the email"
+fake-03-made-up-route.eml,fake,careful,"The mail service wrote no results. The sender made up a pass, and a route to go with it"
+fake-04-look-alike.eml,fake,fake,"A look-alike name with a zero. It passes every check, because the scammer owns it"
+fake-05-other-alphabet.eml,fake,fake,A look-alike name with a Cyrillic letter
+fake-06-reply-trap.eml,fake,fake,"A supplier's address, but the answer goes to a look-alike"
+fake-07-long-name.eml,fake,fake,The bank's name stands in front of another name
+fake-08-two-senders.eml,fake,fake,"Two sender lines, one for the check and one for your eyes"
+fake-09-own-company.eml,fake,fake,"The boss's real address, but sent from outside"
+fake-10-address-in-name.eml,fake,fake,"The boss's address stands in the name, and a free mailbox behind it"
+fake-11-boss-free-mailbox.eml,fake,clear,"Only the boss's name, with a free mailbox. Nothing in the lines gives it away"
+fake-12-stolen-account.eml,fake,clear,A scam from a supplier's real account that was stolen
+fake-13-fake-list.eml,fake,careful,A forged bank email dressed up as a mailing list
+fake-14-no-protection.eml,fake,unknown,A company that doesn't protect its name. Anyone can write it
+fake-15-one-letter.eml,fake,careful,One letter is missing in the name
+fake-16-free-mailbox-answer.eml,fake,fake,"A forged supplier, and the answer goes to a free mailbox"
+broken-01-web-code.eml,broken,unknown,"Web page code in the name, subject and route"
+broken-02-screen-codes.eml,broken,careful,"Codes that would colour or clear a terminal, and text that runs backwards"
+broken-03-bad-codes.eml,broken,careful,"Wrong encodings, dates that don't exist and brackets that never close"
+broken-04-no-sender.eml,broken,careful,An alarm system that sends no sender line
+honest-17-calendar.eml,honest,clear,A booking service that writes for somebody else
+honest-18-forward-with-footer.eml,honest,careful,"A school that forwards, adds a footer and rewrites the return path"
+honest-19-forward-virus-scan.eml,honest,fake,"A small company forwards your bank's email, and its virus scanner adds a line to it"
+honest-20-umlaut.eml,honest,clear,A bakery with an umlaut in its name
+honest-21-similar-company.eml,honest,careful,Another honest company whose name is one letter away from the bank's
+honest-22-group.eml,honest,clear,A group in Google Workspace
+honest-23-microsoft-to-microsoft.eml,honest,clear,Both sides use Microsoft 365
+honest-24-server-job.eml,honest,unknown,A nightly job on the company's own web server
+honest-25-marketplace.eml,honest,clear,A marketplace that hides the buyer's address
+honest-26-payroll.eml,honest,fake,"A payroll service that writes in your company's name, not set up fully"
+honest-27-lookup-trouble.eml,honest,clear,"A shop, on a day when one lookup didn't work"
+honest-28-emoji.eml,honest,clear,"A name in Japanese, with an emoji made of several parts"
+honest-29-exim.eml,honest,clear,A server that runs Exim
+honest-30-wrong-clock.eml,honest,clear,A friend whose laptop is three days ahead
+honest-31-address-as-name.eml,honest,clear,The name is the same as the address
+honest-32-charity-tool.eml,honest,careful,A charity that uses a free mailbox for answers
+fake-17-letters-in-name.eml,fake,fake,"The bank's name with a letter from another alphabet, from an unrelated address"
+fake-18-from-yourself.eml,fake,fake,"""I hacked you"", sent from your own address"
+fake-19-lottery.eml,fake,careful,"A free mailbox, and the answer goes to another one"
+fake-20-glued-word.eml,fake,careful,"The bank's name with ""secure"" glued to it. All checks pass"
+fake-21-website-in-name.eml,fake,careful,The bank's website as the name
+fake-22-dashes.eml,fake,fake,"The bank's website written with a dash, in front of another name"
+fake-23-mail-service-abuse.eml,fake,careful,"Sent through a normal newsletter service, in the name of a shop that doesn't protect itself"
+fake-24-backwards.eml,fake,careful,A name with a code that turns text around
+fake-25-server-name.eml,fake,unknown,A stranger's server that uses your company's server name
+fake-26-two-addresses.eml,fake,fake,One sender line with the bank's address and the scammer's
+fake-27-prize.eml,fake,clear,"A scam from its own address, set up correctly"
+fake-28-shared-file.eml,fake,clear,"A made-up file sharing service, set up correctly"
+fake-29-direct-send.eml,fake,fake,"Your own company's address, handed to Microsoft 365 by a stranger"
+fake-30-quarantine.eml,fake,fake,"A shop's address, and its owner wants such emails in the spam folder"
+fake-31-hidden-link.eml,fake,fake,"A login link that starts with the bank's name, but opens another place"
+fake-32-program.eml,fake,fake,"An invoice that is really a program"
+fake-33-random-letters.eml,fake,careful,"A prize from its own address, with random letters against filters"
+honest-33-newsletter-clicks.eml,honest,clear,"A shop newsletter that counts clicks through another company"
+honest-34-sent-on.eml,honest,clear,"A colleague who sends a strange email on as an attachment"

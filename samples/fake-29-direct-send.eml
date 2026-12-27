@@ -1,0 +1,26 @@
+Received: from AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10)
+ by DB9PR01MB0002.prod.exchangelabs.com with HTTPS; Mon, 21 Dec 2026 09:00:08 +0000
+Received: from DU2PR01CA0001.prod.exchangelabs.com (2603:10a6:10:3b::11) by
+ AS8PR01MB0001.prod.exchangelabs.com (2603:10a6:20b:1::10) with Microsoft SMTP
+ Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.21.100.1; Mon, 21 Dec 2026 09:00:07 +0000
+Received: from DB1PEPF00000001.eurprd01.prod.outlook.com
+ (2603:10a6:10:3b:cafe::1) by DU2PR01CA0001.outlook.office365.com
+ (2603:10a6:10:3b::11) with Microsoft SMTP Server id 15.21.100.2 via Frontend
+ Transport; Mon, 21 Dec 2026 09:00:07 +0000
+Authentication-Results: spf=softfail (sender IP is 203.0.113.63)
+ smtp.mailfrom=harbour.example; dkim=none (message not signed)
+ header.d=none;dmarc=fail action=none
+ header.from=harbour.example;compauth=fail reason=001
+Received: from win-3kd (203.0.113.63) by
+ DB1PEPF00000001.mail.protection.outlook.com (10.167.8.1) with Microsoft SMTP
+ Server id 15.21.100.3 via Frontend Transport; Mon, 21 Dec 2026 09:00:06 +0000
+From: Scanner <scanner@harbour.example>
+To: sam@harbour.example
+Subject: Scan 0042
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <2331080572@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

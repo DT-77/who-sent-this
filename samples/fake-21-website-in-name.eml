@@ -1,0 +1,24 @@
+Delivered-To: jo@freemail.example
+Received: by 2002:a05:6a10:8c0a:b0:3a1:77f2:9d01 with SMTP id k10csp1201;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+X-Received: by 2002:a05:6000:1866:b0:42b:3ed2:c079 with SMTP id d6mr100;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+Return-Path: <mail@fastdesk.example>
+Received: from mail.fastdesk.example (mail.fastdesk.example. [203.0.113.60])
+        by mx.google.com with ESMTPS id a1si500 for <jo@freemail.example>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 21 Dec 2026 01:00:04 -0800 (PST)
+Received-SPF: pass (google.com: domain of mail@fastdesk.example) client-ip=203.0.113.60;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@fastdesk.example header.s=s1;
+       spf=pass (google.com: domain of mail@fastdesk.example designates 203.0.113.60 as permitted sender) smtp.mailfrom=mail@fastdesk.example;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=fastdesk.example
+From: Northbank.example <mail@fastdesk.example>
+To: jo@freemail.example
+Subject: Refund
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <1551896942@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

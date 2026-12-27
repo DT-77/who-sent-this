@@ -1,0 +1,26 @@
+Delivered-To: jo@freemail.example
+Received: by 2002:a05:6a10:8c0a:b0:3a1:77f2:9d01 with SMTP id k10csp1201;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+X-Received: by 2002:a05:6000:1866:b0:42b:3ed2:c079 with SMTP id d6mr100;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+Return-Path: <team+bncBC@riverside.example>
+Received: from mail-sor-f69.google.com (mail-sor-f69.google.com. [209.85.220.69])
+        by mx.google.com with ESMTPS id a1si500 for <jo@freemail.example>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 21 Dec 2026 01:00:04 -0800 (PST)
+Received-SPF: pass (google.com: domain of team+bncBC@riverside.example) client-ip=209.85.220.69;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@riverside.example header.s=s1;
+       spf=pass (google.com: domain of team+bncBC@riverside.example designates 209.85.220.69 as permitted sender) smtp.mailfrom=team+bncBC@riverside.example;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=riverside.example
+List-Id: <team.riverside.example>
+Reply-To: Bob Tan <bob@riverside.example>
+From: "'Bob Tan' via Team" <team@riverside.example>
+To: team@riverside.example
+Subject: Rota
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <1915582740@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

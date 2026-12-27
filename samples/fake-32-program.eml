@@ -1,0 +1,27 @@
+Delivered-To: jo@freemail.example
+Return-Path: <billing@harbour-parts.example>
+Received: from mail.harbour-parts.example (mail.harbour-parts.example. [203.0.113.77])
+        by mx.google.com with ESMTPS id a1si702 for <jo@freemail.example>;
+        Mon, 21 Dec 2026 02:00:04 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@harbour-parts.example header.s=s1;
+       spf=pass smtp.mailfrom=billing@harbour-parts.example;
+       dmarc=pass (p=REJECT) header.from=harbour-parts.example
+From: "Harbour Parts Billing" <billing@harbour-parts.example>
+To: jo@freemail.example
+Subject: Invoice 20418
+Date: Mon, 21 Dec 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="cut"
+
+--cut
+Content-Type: text/plain
+
+Please see the attached invoice.
+--cut
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="Invoice_20418.pdf.exe"
+Content-Transfer-Encoding: base64
+
+TWFkZSB1cCwgbm90IGEgcHJvZ3JhbQ==
+--cut--

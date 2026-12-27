@@ -1,0 +1,23 @@
+Delivered-To: sam@harbour.example
+Received: by 2002:a05:6a10:8c0a:b0:3a1:77f2:9d01 with SMTP id k10csp1201;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+X-Received: by 2002:a05:6000:1866:b0:42b:3ed2:c079 with SMTP id d6mr100;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+Return-Path: <sam@harbour.example>
+Received: from 203-0-113-61.dsl.example (203-0-113-61.dsl.example. [203.0.113.61])
+        by mx.google.com with ESMTPS id a1si500 for <sam@harbour.example>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 21 Dec 2026 01:00:04 -0800 (PST)
+Received-SPF: softfail (google.com: domain of sam@harbour.example) client-ip=203.0.113.61;
+Authentication-Results: mx.google.com;
+       spf=softfail (google.com: domain of transitioning sam@harbour.example does not designate 203.0.113.61 as permitted sender) smtp.mailfrom=sam@harbour.example;
+       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=harbour.example
+From: sam@harbour.example
+To: sam@harbour.example
+Subject: I have your password
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <412694073@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

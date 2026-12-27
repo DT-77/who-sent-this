@@ -1,0 +1,19 @@
+Delivered-To: jo@freemail.example
+Return-Path: <kim@sunny-prizes.example>
+Received: from mail.sunny-prizes.example (mail.sunny-prizes.example. [203.0.113.77])
+        by mx.google.com with ESMTPS id a1si703 for <jo@freemail.example>;
+        Mon, 21 Dec 2026 02:00:04 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@sunny-prizes.example header.s=s1;
+       spf=pass smtp.mailfrom=kim@sunny-prizes.example;
+       dmarc=pass (p=REJECT) header.from=sunny-prizes.example
+From: "Kim Prizes" <kim@sunny-prizes.example>
+To: jo@freemail.example
+Subject: You were selected
+Date: Mon, 21 Dec 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>q7Rw2ZkP9xLm4TbVq7Rw2ZkP9xLm4TbVq7Rw2ZkP9xLm4TbVq7Rw2ZkP9xLm4TbVq7Rw2ZkP9xLm4TbV</p>
+<p>Your prize is waiting.</p>
+<a href="https://sunny-prizes.example/go">Open</a>

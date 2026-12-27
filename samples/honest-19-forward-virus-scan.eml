@@ -1,0 +1,26 @@
+Delivered-To: jo@freemail.example
+Received: by 2002:a05:6a10:8c0a:b0:3a1:77f2:9d01 with SMTP id k10csp1201;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+X-Received: by 2002:a05:6000:1866:b0:42b:3ed2:c079 with SMTP id d6mr100;
+        Mon, 21 Dec 2026 01:00:05 -0800 (PST)
+Return-Path: <alerts@northbank.example>
+Received: from mx.oakdoor.example (mx.oakdoor.example. [198.51.100.45])
+        by mx.google.com with ESMTPS id a1si500 for <jo@freemail.example>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 21 Dec 2026 01:00:04 -0800 (PST)
+Received-SPF: fail (google.com: domain of alerts@northbank.example) client-ip=198.51.100.45;
+Authentication-Results: mx.google.com;
+       dkim=fail header.i=@northbank.example header.s=s1;
+       spf=fail (google.com: domain of alerts@northbank.example does not designate 198.51.100.45 as permitted sender) smtp.mailfrom=alerts@northbank.example;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=northbank.example
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=northbank.example; s=s1;
+        h=from:to:subject:date; bh=bWFkZS11cA==; b=bWFkZS11cC1zaWduYXR1cmU=
+From: "Northbank" <alerts@northbank.example>
+To: jo@oakdoor.example
+Subject: Your December statement
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <2283398514@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

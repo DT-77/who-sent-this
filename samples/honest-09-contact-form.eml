@@ -1,0 +1,22 @@
+Return-Path: <www@harbour.example>
+Delivered-To: sam@harbour.example
+Received: from mx.harbour.example ([10.0.0.5])
+	by box.harbour.example with LMTP id 8KkRAq for <sam@harbour.example>;
+	Mon, 21 Dec 2026 09:00:06 +0000
+Received: from web.harbour.example (web.harbour.example [198.51.100.60])
+	by mx.harbour.example (Postfix) with ESMTPS id 4YHx1 for <sam@harbour.example>;
+	Mon, 21 Dec 2026 09:00:05 +0000 (UTC)
+Authentication-Results: mx.harbour.example;
+	dkim=pass header.d=harbour.example;
+	spf=pass smtp.mailfrom=harbour.example;
+	dmarc=pass (p=quarantine) header.from=harbour.example
+Reply-To: mia.k@freemail.example
+From: Harbour website <www@harbour.example>
+To: sam@harbour.example
+Subject: Message from the website
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <303747702@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a made-up email for testing.

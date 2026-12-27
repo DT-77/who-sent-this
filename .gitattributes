@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# Samples are kept byte for byte, some of them are broken on purpose.
+*.eml -text
