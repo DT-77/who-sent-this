@@ -1,0 +1,25 @@
+Delivered-To: sam@harbour.example
+Return-Path: <orders@paperclip.example>
+Received: from mail.paperclip.example (mail.paperclip.example. [192.0.2.20])
+        by mx.google.com with ESMTPS id a1si906 for <sam@harbour.example>;
+        Tue, 22 Dec 2026 04:12:04 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@paperclip.example header.s=s1;
+       spf=pass smtp.mailfrom=orders@paperclip.example;
+       dmarc=pass (p=REJECT) header.from=paperclip.example
+From: "Paperclip Orders" <orders@paperclip.example>
+To: sam@harbour.example
+Subject: Order 4417 is on its way
+Date: Tue, 22 Dec 2026 12:12:00 +0000
+Message-ID: <906@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello Sam,
+
+Your ten packs of paper left our shop this morning. You can follow them
+here:
+
+https://paperclip.example/orders/4417
+
+Paperclip

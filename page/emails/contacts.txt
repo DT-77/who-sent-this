@@ -1,0 +1,5 @@
+# The people and companies that Sam deals with, in every email of the game.
+northbank.example
+paperclip.example
+Anna Marine, anna@marineships.example
+Mei Harbour, mei@harbour.example

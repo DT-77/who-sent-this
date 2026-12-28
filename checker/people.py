@@ -45,21 +45,25 @@ def words(name):
     return tuple(sorted(w for w in re.findall(r"[^\W\d_]+", plain) if w not in TITLES))
 
 
+def from_text(text):
+    people = People()
+    for line in text.splitlines():
+        line = line.partition("#")[0].strip()[:1000]
+        found = ADDRESS.search(line)
+        if found:
+            name = re.sub(r"[\"'<>,;\t|]+", " ", line[:found.start()] or line[found.end():])
+            people.add(" ".join(name.split()), found[0])
+        elif re.fullmatch(r"[\w-]+(\.[\w-]+)+", line) and domains.looks_like_a_domain(line):
+            people.domains.add(domains.owner(line.lower()))
+    return people
+
+
 def read(path):
     """A text file with one person in each line, or a folder with .eml or .msg files."""
     people, path = People(), Path(path)
     if not path.is_dir():
         with open(path, "rb") as file:
-            text = load(file).decode("utf-8", "replace")
-        for line in text.splitlines():
-            line = line.partition("#")[0].strip()[:1000]
-            found = ADDRESS.search(line)
-            if found:
-                name = re.sub(r"[\"'<>,;\t|]+", " ", line[:found.start()] or line[found.end():])
-                people.add(" ".join(name.split()), found[0])
-            elif re.fullmatch(r"[\w-]+(\.[\w-]+)+", line) and domains.looks_like_a_domain(line):
-                people.domains.add(domains.owner(line.lower()))
-        return people
+            return from_text(load(file).decode("utf-8", "replace"))
     for number, file in enumerate(sorted(p for p in path.rglob("*") if p.suffix.lower() in (".eml", ".msg"))):
         if number >= MAX_FILES:
             break

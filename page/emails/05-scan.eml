@@ -1,0 +1,40 @@
+Delivered-To: sam@harbour.example
+Return-Path: <desk@letterdesk.example>
+Received: from mail.letterdesk.example (mail.letterdesk.example. [203.0.113.83])
+        by mx.google.com with ESMTPS id a1si905 for <sam@harbour.example>;
+        Tue, 22 Dec 2026 02:12:04 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@letterdesk.example header.s=s1;
+       spf=pass smtp.mailfrom=desk@letterdesk.example;
+       dmarc=pass (p=REJECT) header.from=letterdesk.example
+From: "Harbour IT desk" <desk@letterdesk.example>
+To: sam@harbour.example
+Subject: Your password ends today
+Date: Tue, 22 Dec 2026 10:12:00 +0000
+Message-ID: <905@id.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="cut"
+
+--cut
+Content-Type: text/plain; charset=utf-8
+
+Your mailbox password ends today.
+
+Scan the code with your phone to keep it.
+
+IT desk
+
+--cut
+Content-Type: image/png; name="code.png"
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename="code.png"
+
+iVBORw0KGgoAAAANSUhEUgAAAPYAAAD2AQAAAADNaUdlAAABjklEQVR42u1ZwY3DMAwTzgN4pKzu
+kTxAAFUklfRe/R7Yi1EYRvShZYmi1MiP64zH/ti/3B5Yx9hHbhxq5yFG2X/i8/prO/AXztzHWcjr
+LnPxCoe+e+DfMXaDx5vM+nLgRazwD4QNXkHPYYdfWXAi7JcZ/svhdD7Ae8X/zT+/fk78owXABXsy
+f29+NYkfISf5rFOG6cSfAdhIYVJQ1BOoHFjgL7SoWZW5uQJn4lctsIj/8jnDRvpBKVB3MeJPMaeU
+g7io08EDPyKnnE/mWQoko/hXCkN2kkVxEVVhJ/6vaF+knehy5sP/St7aJZ5rRwn28f/gFbqKBbmI
+D2HE/3I4KVSeX0b8D/0sFSfMVNFG/P9ue5tLW1EY6R9RUIh/pln8ZIp2Us1L7YMlwAi/yF+yuVtg
+n/gP8c/uWhCX/k+v/otVjIOUrgVp1v/GJSGkP53qL1sAdi49hUAum81/ZmpyctcyL/ySQCJ/zU/S
+C3/LZlauHVb9V8d/32KuqwU2m7+pheQgxWl++Py/89j/q/0F7WQjrgyH0Z8AAAAASUVORK5CYII=
+--cut--

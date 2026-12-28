@@ -1,0 +1,12 @@
+[
+  {"file": "01-card", "truth": "fake", "look": "The \"o\" in n0rthbank is a zero.", "why": "The scammer owns that name, so every official check passes."},
+  {"file": "02-ticket", "truth": "real", "look": "The address and the code both belong to lantern.example.", "why": "A QR code alone is no bad sign. Look at the website behind it."},
+  {"file": "03-login", "truth": "real", "look": "It came from your bank's own address, and the checks passed.", "why": "It sounds like a scam, but it wants no click, no code and no answer."},
+  {"file": "04-boss", "truth": "fake", "look": "Mei writes from harbour.example, not from quickpost.example.", "why": "Anyone can type any name. Whoever gets the codes has the money."},
+  {"file": "05-scan", "truth": "fake", "look": "The code opens keep-account.test.", "why": "The real name in front of it changes nothing. Only the last part of an address counts."},
+  {"file": "06-order", "truth": "real", "look": "The address and the link both belong to paperclip.example.", "why": "That is the shop where Harbour buys its paper."},
+  {"file": "07-invoice", "truth": "fake", "look": "marlneships has an \"l\" where the \"i\" should be.", "why": "The real address still stands in the old message below. One company lost 42 million US dollars to this trick in 2024, and got most of it back."},
+  {"file": "08-same-bank", "truth": "real", "look": "It is Anna's real address, and the bank account stays the same.", "why": "A supplier who says that no new account ever comes by email makes this trick harder."},
+  {"file": "09-locked", "truth": "fake", "look": "The address is exactly right. Only the hidden lines give it away.", "why": "It came from a stranger's server. The scammer wrote \"pass\" three times, but further down, where your mail service didn't write."},
+  {"file": "10-new-account", "truth": "nobody", "look": "It is Anna's real mailbox, but a thief is using it.", "why": "No email can show that. If a bank account changes, call the number that you already have."}
+]

@@ -1,6 +1,11 @@
-# Real emails and reports about them never go into Git. Only samples/ holds emails, all made up.
+# Real emails and reports about them never go into Git. The two folders below hold made-up ones only.
 *.eml
 *.msg
 !samples/*.eml
+!page/emails/*.eml
 report*.html
 __pycache__/
+
+# Made by build_page.py
+_site/
+.tools/

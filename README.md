@@ -1,12 +1,21 @@
 # Who sent this?
 
-It reads an email and explains in plain words whether the sender looks fake. It needs only Python, never opens a link or a file, and works offline unless you ask for more.
+It reads an email and explains in plain words whether the sender looks fake. Try it in your browser, or run it with only Python: it never opens a link or a file, and works offline unless you ask for more.
 
 ![The report for a made-up email. It says that the sender looks fake, why, and which lines can be believed.](docs/report-bank.png)
 
-## Try it
+## Try it in your browser
 
-It needs Python 3.10 or newer, and nothing to install. This opens the report in the picture:
+**[dt-77.github.io/who-sent-this](https://dt-77.github.io/who-sent-this/)** has nothing to install:
+
+- **Check an email:** paste it or open a file. The check runs on your device, and the page isn't allowed to send anything anywhere.
+- **Fake or real?** A small game with ten made-up emails. Can you find the fake ones?
+
+![The page with a made-up email. A blue edge marks the lines that can be believed, a striped edge the ones that the sender could have made up.](docs/page.png)
+
+## Or run the program
+
+It can do more than the page, such as checking a signature online. It needs Python 3.10 or newer, and nothing to install. This opens the report in the picture:
 
 ```
 python who_sent_this.py samples/fake-02-bank-written-pass.eml --open
@@ -126,6 +135,8 @@ These services can see your internet address and the name, as with every website
 python -m unittest
 ```
 
+`python build_page.py --serve` builds the page and shows it on your own computer. `node tests/browser_check.mjs` then checks all 88 made-up emails in the browser's Python, and the answers must be the same as the program's.
+
 GitHub runs them on Linux and Windows, and [Gitleaks](https://github.com/gitleaks/gitleaks) looks for leaked passwords. To count the answers for a folder with your own emails, use `python tests/count_folder.py FOLDER`. It prints numbers only.
 
 `python update_lists.py` gets new versions of the two large lists below. Without `--write`, it only shows what would change.
@@ -136,4 +147,5 @@ GitHub runs them on Linux and Windows, and [Gitleaks](https://github.com/gitleak
 - **Real emails for the test:** the [phishing corpus](https://monkey.org/~jose/phishing/) by Jose Nazario (CC BY 4.0), [Phishing Pot](https://github.com/rf-peixoto/phishing_pot) (CC BY-NC 4.0), the [SpamAssassin public corpus](https://spamassassin.apache.org/old/publiccorpus/), the [spam archive](http://untroubled.org/spam/) by Bruce Guenter, [PhishPLENS](https://zenodo.org/records/23579138) by Rząca, Matuszyński, Ł. Faber and K. Faber (CC BY 4.0), and the mailing lists of [Apache](https://lists.apache.org/) and [GNU](https://lists.gnu.org/). The office emails are the [Enron emails](https://www.cs.cmu.edu/~enron/), and `.msg` files came from the test folders of open-source mail programs too. The Gmail ones come from the test folders of open-source mail programs, mostly [ZK Email](https://github.com/zkemail). None of them are in this repository.
 - **Company names:** [Wikidata](https://www.wikidata.org/), 27 December 2026, given away under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - **Who owns a name:** the [Public Suffix List](https://publicsuffix.org/), version of 23 December 2026, under the [MPL 2.0](https://mozilla.org/MPL/2.0/). RFC 9989 asks the internet instead, so in rare cases the two disagree.
+- **Python in the browser:** [Pyodide](https://pyodide.org), under the MPL 2.0. The build downloads it and checks its fingerprint.
 - An AI model helped to build this project and to write the texts.

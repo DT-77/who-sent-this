@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob: 'self'; connect-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<title>Who sent this?</title>
+<meta name="description" content="Paste a strange email and see if the sender looks fake. It is checked in your browser and never sent anywhere.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231a56c4' d='M1 3h14v10H1z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.5' d='M1.5 4L8 9l6.5-5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Who sent this?</h1>
+    <p>Check a strange email. See if the sender looks fake, and which lines you can believe.</p>
+  </div>
+  <nav aria-label="Choose">
+    <a href="#check">Check an email</a>
+    <a href="#game">Fake or real?</a>
+  </nav>
+</header>
+
+<noscript><p class="problem">This page needs JavaScript, because it checks the email on your computer. You can also use <a href="https://github.com/DT-77/who-sent-this">the program</a>.</p></noscript>
+
+<main>
+  <section id="check-view" aria-labelledby="check-title" hidden>
+    <h2 id="check-title" class="away" tabindex="-1">Check an email</h2>
+
+    <form id="ask">
+      <div class="sheet" id="drop">
+        <label for="raw">Paste the whole email here, with its hidden lines</label>
+        <textarea id="raw" rows="15" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Delivered-To: you@freemail.example
+Received: from mail.shop.example by ...
+Authentication-Results: ...
+From: ..."></textarea>
+        <div class="row">
+          <button class="main" type="submit">Check this email</button>
+          <label class="button" for="file">Open a file</label>
+          <input class="away" type="file" id="file" accept=".eml,.msg,.txt,message/rfc822">
+          <span class="quiet drop">or drop an .eml or .msg file here</span>
+        </div>
+        <p id="status" role="status"></p>
+      </div>
+      <p class="stays"><b>Your email stays on this device.</b> The check runs in your browser, and the page isn't allowed to send anything anywhere.</p>
+      <details>
+        <summary>Where are the hidden lines?</summary>
+        <ul>
+          <li><b>Gmail:</b> open the email, three dots, "Show original", "Copy to clipboard".</li>
+          <li><b>Outlook on the web:</b> three dots, "View", "View message source". Copy everything.</li>
+          <li><b>Outlook for Windows:</b> "File", "Save As" makes a .msg file. Open it here.</li>
+          <li><b>Apple Mail:</b> "View", "Message", "Raw Source". Copy everything.</li>
+          <li><b>On a phone:</b> most mail apps don't show them. Use a computer for this.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Add the people and companies you know</summary>
+        <label for="contacts">One in each line. Then it notices somebody who copies them.</label>
+        <textarea id="contacts" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="northbank.example
+Anna Marine, anna@marineships.example"></textarea>
+      </details>
+    </form>
+
+    <section id="examples" aria-labelledby="examples-title">
+      <h3 id="examples-title">No email at hand? Open one of these</h3>
+      <ul class="inbox"></ul>
+      <p class="quiet">All of them are made up.</p>
+    </section>
+
+    <section id="lines" aria-labelledby="lines-title" hidden>
+      <h3 id="lines-title">The hidden lines, newest on top</h3>
+      <p id="which"></p>
+      <div id="marked"></div>
+    </section>
+
+    <section id="answer" aria-label="The answer" hidden></section>
+  </section>
+
+  <section id="game-view" aria-labelledby="game-title" hidden>
+    <h2 id="game-title" class="away" tabindex="-1">Fake or real?</h2>
+    <aside aria-labelledby="sam-title">
+      <h3 id="sam-title">You are Sam</h3>
+      <p>You work at Harbour, a small boat yard. This is what you know:</p>
+      <dl>
+        <dt>Your boss, Mei</dt><dd>mei@harbour.example</dd>
+        <dt>Your supplier, Anna</dt><dd>anna@marineships.example</dd>
+        <dt>Your bank</dt><dd>northbank.example</dd>
+        <dt>Your paper shop</dt><dd>paperclip.example</dd>
+      </dl>
+    </aside>
+    <div id="round"></div>
+  </section>
+</main>
+
+<footer>
+  <h2>What it can't tell you</h2>
+  <ul>
+    <li><b>If an email is safe.</b> A scammer can own an address and pass every check.</li>
+    <li><b>If a mailbox was stolen.</b> Then the sender is real, and the person isn't.</li>
+    <li><b>How old a website's name is.</b> That needs the internet. <a href="https://github.com/DT-77/who-sent-this">The program</a> can ask, this page can't.</li>
+  </ul>
+  <p class="quiet"><a href="https://github.com/DT-77/who-sent-this">Code and test results on GitHub</a>. The page runs the same Python files, with <a href="https://pyodide.org">Pyodide</a>.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

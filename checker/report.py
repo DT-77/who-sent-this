@@ -161,14 +161,22 @@ def as_html(report, source=""):
     return "\n".join(out)
 
 
-def as_json(report):
-    return json.dumps({
+def as_data(report):
+    """Everything in the report, for other programs and for the page in the browser."""
+    return {
         "answer": report.answer, "headline": report.headline, "sure": report.sure,
         "sure_why": report.sure_why, "from": report.sender, "name": report.sender_name,
         "mail_service": show(report.route.service, 100),
         "entry_ip": report.route.entry.ip if report.route.entry else "",
         "believed_results": [f"{r.method}={r.result}" for r in report.route.results],
-        "asked_about": report.asked or [], "what_to_do": report.todo,
+        "asked_about": report.asked or [], "what_to_do": report.todo, "keep_in_mind": report.limits,
+        "subject": report.subject, "which_lines": _where(report),
+        "why_believed": report.route.why if report.route.results else "",
+        "route": [dict(zip(("time", "from", "to", "believed"), row)) for row in _route(report)],
         "findings": [{"strength": f.strength, "title": f.title, "text": f.text,
                       "maybe": f.maybe, "proof": f.proof} for f in report.findings],
-    }, indent=2, ensure_ascii=True)
+    }
+
+
+def as_json(report):
+    return json.dumps(as_data(report), indent=2, ensure_ascii=True)
