@@ -87,7 +87,7 @@ class Online:
         status, answer = self._ask(f"https://dns.google/resolve?name={name}&type={kind}", name)
         if not isinstance(answer, dict) or answer.get("Status") not in (0, 3):
             return None
-        number = {"TXT": 16, "MX": 15}[kind]
+        number = {"TXT": 16, "MX": 15, "NS": 2}[kind]
         return [str(a.get("data", "")) for a in answer.get("Answer") or [] if a.get("type") == number]
 
     def txt(self, name):
@@ -97,6 +97,10 @@ class Online:
 
     def mail_servers(self, name):
         return [a.split()[-1].rstrip(".").lower() for a in self._dns(name, "MX") or [] if a.split()]
+
+    def name_servers(self, name):
+        """Empty if nobody owns the name, and None if nobody answered."""
+        return self._dns(name, "NS")
 
     def registered(self, name):
         """The day on which somebody registered this name, "gone" if nobody owns it, or None."""

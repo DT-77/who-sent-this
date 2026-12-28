@@ -3,10 +3,10 @@
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import timedelta, timezone
+from datetime import date, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-from . import domains, servers, signature
+from . import asks, domains, outlook, people as folk, servers, signature
 from . import text as texts
 from .domains import foreign_letters, is_free_mail, lookalike, owner, readable, same_owner, shown
 from .headers import MAX_BYTES, addresses, decode_words, parse, show
@@ -37,6 +37,7 @@ SPAM_LINES = [
 PROGRAM = r"exe|scr|com|pif|bat|cmd|ps1|vb[se]?|jse?|ws[fh]|hta|lnk|msi|jar|cpl|reg|chm"
 PAGE_OR_DISK = r"html?|shtml?|xhtml|svg|mht|iso|img|vhdx?|one|docm|xlsm|pptm|xlam|ace"
 NEW_NAME = 180  # days
+OLD_LISTS = 400
 # Programmers link to these all the time, and hardly any scam did in the test.
 CODE_PLACES = {"github.io", "githubusercontent.com", "gitlab.io", "readthedocs.io", "withgoogle.com"}
 # Nearly every newsletter has links to its own page there, and counts the clicks.
@@ -71,7 +72,7 @@ LIMITS = [
     "correctly and pass every check, and real accounts get stolen.",
     "A fail doesn't prove that it's fake. Forwarding, mailing lists and wrong settings "
     "break these checks too.",
-    "The text, links and files were only looked at from the outside. Nothing was opened.",
+    "Links and files were only searched as data. Nothing was opened, so nobody knows what waits behind a link.",
 ]
 NO_TEXT = "Only the hidden lines at the top were read. The text, links and files were not."
 
@@ -99,6 +100,7 @@ class Report:
     date: str
     limits: list = field(default_factory=lambda: list(LIMITS))
     asked: object = None  # the names that public services were asked about, or None if offline
+    todo: list = field(default_factory=list)  # what to do now, the most important first
 
     @property
     def headline(self):
@@ -108,10 +110,11 @@ class Report:
         return [f for f in self.findings if f.strength in strengths]
 
 
-def check(mail, known=(), trusted=(), raw=None, online=None, before=None):
-    """raw is the whole email as bytes, online an Online, and before an earlier Email from the sender."""
+def check(mail, known=(), trusted=(), raw=None, online=None, before=None, people=None):
+    """raw is the whole email as bytes, online an Online, before an earlier Email from the
+    sender, and people a People, with the ones that you deal with."""
     route = servers.trace(mail, trusted)
-    case = _Case(mail, route, [k.lower() for k in known], raw, online)
+    case = _Case(mail, route, [k.lower() for k in known], raw, online, people)
     case.filter_in_front(trusted)
     case.sender()
     case.results()
@@ -119,14 +122,27 @@ def check(mail, known=(), trusted=(), raw=None, online=None, before=None):
     case.microsoft_customer()
     case.lookalikes()
     case.shown_name()
+    case.contacts()
     case.reply_to()
+    case.pairs()
+    if case.bare:
+        case.add(NOTE, "Outlook didn't keep the hidden lines",
+                 "They show the route and the checks. They are missing in emails that you wrote yourself, and in many "
+                 "that stayed inside one company.")
     case.subject()
     case.filters()
     case.route_clues()
+    others = len(case.findings)
     case.text()
+    case.wants()
+    case.in_text = case.findings[others:]
     case.ages()
     if before:
         case.compare(before)
+    made = domains.lists_from()
+    if made and (date.today() - made).days > OLD_LISTS:
+        case.add(NOTE, "The lists of this tool are old",
+                 f"They are from {made:%B %Y}, so new companies are missing. Run update_lists.py, or get a new version.")
     return case.report()
 
 
@@ -136,14 +152,19 @@ def read(data, **options):
 
 
 class _Case:
-    def __init__(self, mail, route, known, raw=None, online=None):
+    def __init__(self, mail, route, known, raw=None, online=None, people=None):
         self.mail, self.route, self.known, self.raw, self.online = mail, route, known, raw, online
+        self.people = people or folk.People()
+        self.todo = []             # advice for this email only
         self.body = texts.read(raw) if raw else None
+        self.bare = isinstance(raw, outlook.FromOutlook) and not raw.complete
         if self.body and not (self.body.text or self.body.links or self.body.files or self.body.inside):
             self.body = None       # only headers
         self.accounts = []         # Microsoft accounts that signed it, if nobody else fits
         self.findings = []
         self.signed = False        # this tool checked the signature itself
+        self.in_text = []          # the findings about the text, the links and the files
+        self.wants_money = False
         self.state = "unchecked"   # confirmed, failed, other or unchecked
         self.helper = ""           # a mailing list or forwarder that can be proven
         froms = [a for value in mail.all("from") for a in addresses(value)]
@@ -184,7 +205,7 @@ class _Case:
                      ["From: " + line for line in lines[:5]], identity=True)
         elif not re.fullmatch(r"[^\s@.]+(\.[^\s@.]+)*", self.domain) or "@" in self.address.local:
             self.domain = ""
-            self.add(WEAK, "The sender line is missing or broken",
+            self.add(NOTE if self.bare else WEAK, "The sender line is missing or broken",
                      "Every email needs a From line with an address. Without one, nobody can be checked.",
                      "Some old devices, such as scanners and alarm systems, send broken lines.",
                      ["From: " + line for line in lines] or ["(no From line)"], identity=True)
@@ -332,6 +353,11 @@ class _Case:
         """Checks the signatures again, with the keys that the owners publish."""
         if not self.online or not self.raw:
             return
+        if isinstance(self.raw, outlook.FromOutlook):
+            self.add(NOTE, "Outlook changed the file",
+                     "A .msg file doesn't keep the email exactly as it was sent, so its signature can't be checked "
+                     "again. Save it as .eml if you can.")
+            return
         found = signature.check(self.raw, self.online.txt)
         proof = [f"{s.domain}: {s.result}" for s in found]
         good = [s.domain for s in found if s.result == signature.GOOD]
@@ -471,6 +497,8 @@ class _Case:
             yield name, "a name on your list"
         for name in self._receivers():
             yield name, "the receiver's own company"
+        for name in sorted(self.people.domains)[:3000]:
+            yield name, "in your contacts"
         for name in domains.known_names():
             yield name, "a well-known name"
 
@@ -494,6 +522,12 @@ class _Case:
                              "Two companies can have similar names, and some companies own both.",
                              proof, identity=True)
                     return
+            hit = domains.company_index().find(self.domain)
+            if hit:
+                self.add(WEAK, f"{shown(self.domain)} looks like {shown(hit[0])}",
+                         f"They are two different names: {hit[1]}. {shown(hit[0])} is a large company.",
+                         "Two companies can have similar names, and some companies own both.", proof, identity=True)
+                return
         if mixed:
             self.add(STRONG, "The sender's address mixes two alphabets",
                      f"In \"{mixed}\", some letters come from another alphabet and only look like ours.",
@@ -557,6 +591,8 @@ class _Case:
                          "A few brands and short words mix alphabets on purpose.", proof, identity=True)
                 return
         words = re.findall(r"[^\W_]+", re.sub(r"\bvia \w+", " ", clean, flags=re.I))  # Jo (via GitHub)
+        if re.search(r"\bbot\b", clean, re.I):  # a program that a project named after GitHub
+            words = [w for w in words if w.lower() not in ("github", "gitlab")]
         words += [a + b for a, b in zip(words, words[1:])] + \
                  [a + b + c for a, b, c in zip(words, words[1:], words[2:])]  # Bank of America
         words += [re.sub(r"[./]", "", w) for w in re.findall(r"\b(?:[A-Z][./]){2,}[A-Z]?", clean)]  # D.H.L
@@ -609,6 +645,89 @@ class _Case:
                  f"The company with this name is at {shown(site)}. This address is at {shown(self.domain)}.",
                  "It can be another company or a person with the same name, or a service that sends for them.",
                  proof, identity=True)
+
+    # --- the people you deal with ------------------------------------------------
+
+    def contacts(self):
+        a = self.address
+        if not self.people.names or not a or not self.domain:
+            return
+        address, proof = a.address.lower(), ["From: " + self.mail.first("from")]
+        if address in self.people.names:
+            self.add(NOTE, "You know this address",
+                     "It's in the contacts that you gave. That doesn't show who used it today: an account can be stolen.")
+            return
+        for real in self.people.names:
+            reason = folk.mailbox_lookalike(address, real)
+            if reason:
+                self.add(STRONG if "swaps" in reason else WEAK, f"The address looks like {show(real)} from your contacts",
+                         f"They are two different addresses: {reason}.",
+                         "One person can have two similar addresses.", [*proof, "Your contact: " + real], identity=True)
+                return
+        usual = self.people.called(a.name)
+        if usual:
+            self.add(WEAK, f"{show(a.name, 60)} writes from another address than usual",
+                     f"In your contacts, this name has {show(', '.join(usual[:3]))}. This email came from {show(address)}. "
+                     "Anyone can type any name.",
+                     "People have private addresses, and two people can have one name.", proof, identity=True)
+
+    def pairs(self):
+        """Two names in one email that look alike. In a copied conversation, the real one often
+        still stands in the old messages below, or somebody invented is in copy."""
+        def also(header):
+            return [p.address.lower() for v in self.mail.all(header)[:3] for p in addresses(v) if p.domain]
+        senders = ([self.address.address.lower()] if self.address and self.domain else []) + also("reply-to")
+        others = also("to") + also("cc")
+        quoted = folk.in_text(self.body.text[:200000]) if self.body else []
+        for one in dict.fromkeys(senders + others):
+            for two in dict.fromkeys(senders + others + quoted):
+                a, b = one.rpartition("@")[2], two.rpartition("@")[2]
+                if one == two or not domains.looks_like_a_domain(b) or domains.same_company(a, b) and a != b:
+                    continue
+                if a == b:
+                    swapped = "swaps" in folk.mailbox_lookalike(one, two) and one in senders
+                    reason = "one swaps letters for others that look the same" if swapped else ""
+                else:
+                    hit = lookalike(a, b)
+                    reason = hit[1] if hit and (hit[0] or one in senders and "one letter" in hit[1]) else ""
+                    swapped = hit and hit[0]
+                if reason:
+                    seen = any(f.title.startswith((f"{shown(a)} looks like", "Your answer goes to a look-alike"))
+                               for f in self.findings)
+                    if not seen:
+                        self.add(STRONG if swapped else WEAK, "Two addresses in this email look alike",
+                                 f"{show(one)} and {show(two)} are not the same: {reason}. In a copied conversation, one is "
+                                 "real and the other belongs to a scammer.",
+                                 "Two companies can have similar names, and people make typing mistakes.",
+                                 [one, two], identity=True)
+                    return
+
+    def wants(self):
+        """A request for money makes everything else more important, even from a real address."""
+        found = asks.asked(f"{decode_words(self.mail.first('subject'))}. {self.body.text}") if self.body else None
+        if not found:
+            return
+        kind, words = found
+        bulk = bool(self._list_names())
+        if kind == "bank":
+            self.wants_money = True
+            self.add(WEAK, "It says that a bank account has changed",
+                     "This is how companies lose the most money to emails. It can even come from the supplier's real "
+                     "address, after somebody broke into their mailbox.",
+                     "Companies do change their bank sometimes. Then a call confirms it.", [words])
+            self.todo.append("Don't pay yet, and don't ask by answering this email: the scammer may be reading there. Call "
+                             "them on a number from an old invoice or contract, not on one from this email.")
+        elif kind == "gift" and not bulk:
+            self.wants_money = True
+            self.add(WEAK, "It wants you to buy gift cards",
+                     "Whoever gets the code has the money, and nobody can bring it back. Scammers play the boss for this.",
+                     "Some offices give gift cards as presents.", [words])
+            self.todo.append("Don't buy anything yet. Call the person, or ask them face to face.")
+        elif kind == "there" and not bulk and is_free_mail(self.domain) and not self.body.links \
+                and self.address.address.lower() not in self.people.names:
+            self.add(NOTE, "It only asks if you have time",
+                     "It comes from a free mailbox and doesn't say what it is about. Scammers who play the boss begin like "
+                     "this, and ask for gift cards or a payment next.", proof=[words])
 
     # --- the subject, and what the filters thought ------------------------------
 
@@ -747,6 +866,12 @@ class _Case:
         body = self.body
         if not body:
             return
+        code = next((link for link in body.links if link.place.startswith("in a QR code")), None)
+        if code and not same_owner(code.host, self.domain):
+            self.add(WEAK, "A link hides in a QR code",
+                     f"The code {code.place[13:]} opens {shown(code.host)}. Scammers use such codes, because many filters "
+                     "don't read them, and a phone has less protection than a computer at work.",
+                     "Tickets, events and apps use QR codes too.", [f"{code.host}, {code.place}"])
         for link in body.links:
             if link.fake_front:
                 front = "." in link.fake_front
@@ -759,7 +884,7 @@ class _Case:
             if servers.is_outside(link.host):
                 self.add(WEAK, "A link goes to a bare number",
                          f"It opens {link.host}. Companies use a name that you can read.",
-                         "A few small programs and test servers have no name.", [link.host])
+                         "A few small programs and test servers have no name.", [link.where()])
                 break
         self._copied_links()
         for host in dict.fromkeys(link.host for link in body.links):
@@ -769,21 +894,42 @@ class _Case:
             if place and not same_owner(host, self.domain):
                 self.add(WEAK, "A link goes to a place where anyone can open a page",
                          f"It opens {shown(host)}. Anyone can get a page under {place} within minutes, without "
-                         "showing who they are.", "Small projects and programmers use such places too.", [host])
+                         "showing who they are.", "Small projects and programmers use such places too.", [next(link for link in body.links if link.host == host).where()])
                 break
-        for name in body.files:
+        inside = body.found.names if body.found else []
+        for name in body.files + inside:
             clean = "".join(c for c in name if unicodedata.category(c) != "Cf").strip(" .")
             if re.search(rf"\.({PROGRAM})$", clean, re.I):
                 self.add(STRONG, "A file in it is a program",
                          f"\"{name}\" would run on your computer. Almost no honest sender mails programs.",
                          "Programmers sometimes send each other scripts.", [name])
                 break
-            if re.search(rf"\.({PAGE_OR_DISK})$", clean, re.I):
+            if clean.lower().endswith((".mobileconfig", ".mobileprovision")):
+                self.add(WEAK, "A file in it changes the settings of a phone",
+                         f"\"{name}\" is a profile for iPhones and Macs. Whoever made it can send your internet "
+                         "traffic through their own server.",
+                         "Companies and schools use profiles for their own devices.", [name])
+                break
+            if clean.endswith("(with a small program inside)") or re.search(rf"\.({PAGE_OR_DISK})$", clean, re.I):
                 self.add(WEAK, "A file in it can hide something",
                          f"\"{name}\" is a web page, a disk or a file with a program inside. Scammers use them, "
                          "because many filters don't look into them.",
                          "Some banks and printers send web pages as files.", [name])
                 break
+        for name, address in body.found.outside[:1] if body.found else ():
+            link = texts.open_up(address)
+            self.add(WEAK, "A document loads something from the internet",
+                     f"\"{name}\" fetches a part from {shown(link.host) if link else 'a server'} as soon as you open it. That part can be a program.",
+                     "Some companies keep their letterhead on a server.", [address[:300]])
+        if body.found and body.found.payments:
+            payee = show(body.found.payments[0], 60)
+            self.add(NOTE, f"A QR code in it pays {payee}",
+                     "Anyone can make such a code. Before you pay, check that your bank shows the name of the company "
+                     "that you owe money to.")
+        if body.found and body.found.locked:
+            self.add(NOTE, "A file in it is locked",
+                     f"\"{body.found.locked[0]}\" needs a password, so neither this tool nor a virus scanner can look "
+                     "inside. Banks do this, and so do scammers, who write the password in the email.")
         noise = re.search(r"(?<![\w/=+.&?%-])(?=[A-Za-z]*\d)(?=\w*[a-z])(?=\w*[A-Z])[A-Za-z0-9]{60,}(?![\w/=+.&?%-])",
                           body.text[:3000])
         if noise and not self._list_names():
@@ -823,8 +969,15 @@ class _Case:
                 if hit and (hit[0] or "same name" not in hit[1]):
                     self.add(STRONG if hit[0] else WEAK, f"A link goes to a look-alike of {shown(name)}",
                              f"It opens {shown(link.host)}: {hit[1]}.", "Some companies own both names.",
-                             [link.host], identity=True)
+                             [link.where()], identity=True)
                     return
+        index = domains.company_index()
+        for link in self.body.links:
+            hit = not same_owner(link.host, self.domain) and index.find(link.host, words=False)
+            if hit:
+                self.add(WEAK, f"A link goes to a look-alike of {shown(hit[0])}", f"It opens {shown(link.host)}: {hit[1]}.",
+                         "Two companies can have similar names, and some companies own both.", [link.where()], identity=True)
+                return
 
     def ages(self):
         """Asks when the names were registered. Fresh scams nearly always use fresh names."""
@@ -900,7 +1053,13 @@ class _Case:
                      "One of the public services gave no answer, so something may be missing here. Try again later.")
         strong = [f for f in self.findings if f.strength == STRONG]
         weak = [f for f in self.findings if f.strength == WEAK]
-        together = self.state == "failed" and not self.helper and any(f.identity for f in weak)
+        doubt = any(f.identity for f in weak)
+        # What a filter thought is about the same things, so it doesn't count as another sign.
+        own = [f for f in weak if not f.title.startswith("A filter on the way")]
+        in_text = [f for f in own if any(f is t for t in self.in_text)]
+        # One about the sender and one in the text. In the test, no honest email had both.
+        mixed = 0 < len(in_text) < len(own) or len(own) > 2
+        together = mixed or doubt and (self.state == "failed" and not self.helper or self.wants_money)
         if strong or together:
             answer = "fake"
             if len(strong) > 1:
@@ -908,7 +1067,8 @@ class _Case:
             elif strong:
                 sure, why = "Fairly sure", "One strong sign. Read its honest reason before you decide."
             else:
-                sure, why = "Fairly sure", "No sign is strong alone, but together they fit a fake sender."
+                sure, why = "Fairly sure", "It wants money, and the sender doesn't fit." if self.wants_money else \
+                    "No sign is strong alone, but together they fit a fake sender."
         elif weak:
             answer = "careful"
             sure, why = "Not sure", "Something doesn't fit, but it often has an honest reason."
@@ -932,7 +1092,7 @@ class _Case:
                       show(a.address) if a else "", show(a.name) if a else "",
                       show(decode_words(self.mail.first("subject"))), show(self.mail.first("date"), 60),
                       LIMITS if self.body else LIMITS[:-1] + [NO_TEXT],
-                      list(self.online.names) if self.online else None)
+                      list(self.online.names) if self.online else None, self.todo + TODO[answer])
 
 
 def _google_signed(signer, domain):

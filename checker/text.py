@@ -1,7 +1,7 @@
-"""Reads the text, the links and the names of the files, without opening any of them.
+"""Reads the text, the links and the files, without opening any of them.
 
-Everything is only taken apart as text. No link is followed, no file is unpacked,
-and nothing is saved.
+Everything is only searched as data in memory. No link is followed, no picture is
+loaded from the internet, and nothing is saved or started.
 """
 
 import base64
@@ -12,12 +12,20 @@ from dataclasses import dataclass, field
 from html import unescape
 from urllib.parse import unquote
 
+from . import files, outlook
 from .headers import decode_words
 
 MAX_PARTS = 100
 MAX_DEPTH = 8
 MAX_TEXT = 1024 * 1024  # of one part
 MAX_LINKS = 300
+MAX_ATTACHED = 10 * 1024 * 1024
+
+# Filters, search engines and social sites that put the real link inside their own.
+AROUND_LINKS = re.compile(r"(?:.*\.)?(?:safelinks\.protection\.outlook\.com|cudasvc\.com|protection\.sophos\.com|"
+                          r"trendmicro\.com|clicktime\.symantec\.com|mimecastprotect\.com|secure-web\.cisco\.com|"
+                          r"l\.(?:facebook|instagram)\.com|(?:www\.)?linkedin\.com|(?:www\.)?youtube\.com|vk\.com|"
+                          r"slack-redir\.net|(?:www\.)?google\.[a-z.]{2,6}|googleadservices\.com|deref-gmx\.net|awstrack\.me|doubleclick\.net|(?:www\.)?bing\.com)")
 
 TAG = re.compile(r"<[^<>]{0,4000}>")
 LINK = re.compile(r"<(?:a|area|form)\s[^<>]{0,4000}>", re.I)
@@ -32,6 +40,10 @@ class Link:
     host: str        # the server that it opens, in small letters
     label: str = ""  # the text that you see
     fake_front: str = ""  # https://this-part@the-real-server
+    place: str = ""       # "in the PDF", or nothing if it's in the email itself
+
+    def where(self):
+        return f"{self.host}, {self.place}" if self.place else self.host
 
 
 @dataclass
@@ -41,14 +53,17 @@ class Body:
     files: list = field(default_factory=list)   # names only
     inside: list = field(default_factory=list)  # whole emails that are attached, as bytes
     form: bool = False    # it asks for something right in the email
+    found: object = None  # what came out of the files, a files.Found
 
 
 def read(data):
     """Takes the whole email, as bytes."""
-    body = Body()
+    body = Body(found=files.Found())
     texts = []
     _part(re.sub(rb"\r\n?", b"\n", data), 0, [MAX_PARTS], body, texts)
     body.text = " ".join(" ".join(texts).split())[:MAX_TEXT]
+    for url, place in body.found.links:
+        _keep(url, "", body, place)
     return body
 
 
@@ -102,7 +117,22 @@ def _part(data, depth, left, body, texts):
     if main == "message/rfc822":
         body.inside.append(_decode(content, way) if way in ("base64", "quoted-printable") else content)
         return
-    if main not in ("text/plain", "text/html") or place.lower().startswith("attachment"):
+    attached = place.lower().startswith("attachment")
+    page = main == "text/html" or re.search(r"\.(?:html?|xht(?:ml)?|svg)$", name, re.I)
+    if main not in ("text/plain", "text/html") or attached:
+        if len(content) < MAX_ATTACHED * 1.4:
+            data = _decode(content, way)
+            if data.startswith(outlook.MAGIC) and name.lower().endswith(".msg"):
+                try:
+                    body.inside.append(outlook.convert(data))
+                except outlook.Damaged:
+                    pass
+                return
+            files.look(name, main, data, body.found)
+            if page:  # a web page as a file: its links count, its text doesn't
+                hidden = Body()
+                _html(data[:MAX_TEXT].decode("utf-8", "replace"), hidden, [])
+                body.found.links += [("https://" + link.host, "in the attached page") for link in hidden.links[:50]]
         return
     content = _decode(content[:2 * MAX_TEXT], way)[:MAX_TEXT]
     try:
@@ -113,6 +143,7 @@ def _part(data, depth, left, body, texts):
         _html(text, body, texts)
     else:
         texts.append(text)
+        body.found.drawn(text)
         for hit in IN_TEXT.finditer(text):
             if len(body.links) >= MAX_LINKS:
                 break
@@ -123,7 +154,8 @@ def _decode(content, way):
     if way == "base64":
         letters = re.sub(rb"[^A-Za-z0-9+/]", b"", content)
         try:
-            return base64.b64decode(letters[:len(letters) // 4 * 4])
+            letters = letters[:-1] if len(letters) % 4 == 1 else letters
+            return base64.b64decode(letters + b"=" * (-len(letters) % 4))
         except (binascii.Error, ValueError):
             return b""
     return quopri.decodestring(content) if way == "quoted-printable" else content
@@ -154,6 +186,12 @@ def _html(page, body, texts):
             _keep(unescape(next(t for t in target.groups() if t is not None)),
                   " ".join(_without_tags(label).split())[:300], body)
     texts.append(_without_tags(seen))
+    if not body.found:
+        return
+    if "\u2588" in seen:
+        body.found.drawn(_without_tags(re.sub(r"<(?:br|/div|/p|/tr)\b[^<>]{0,200}>", "\n", seen)))
+    for hit in re.finditer(r"data:image/[\w.+-]{1,20};base64,([A-Za-z0-9+/=\s%]{100,})", page):
+        body.found.picture(_decode(unquote(hit[1]).encode("latin-1", "replace"), "base64"))
 
 
 def _without_tags(page):
@@ -161,13 +199,31 @@ def _without_tags(page):
     return unescape(TAG.sub(lambda t: "" if INLINE.match(t[0]) else " ", page))
 
 
-def _keep(url, label, body):
-    link = _open_up(url, label)
+def _keep(url, label, body, place=""):
+    link = open_up(url, label)
+    if link:
+        link.place = place
     if link and link not in body.links:
         body.links.append(link)
 
 
-def _open_up(url, label="", depth=0):
+def _inside(rest):
+    """/url?q=https%3A%2F%2Fshop.example%2F -> https://shop.example/"""
+    hit = re.search(r"[?&](?:url|u|q|a|to|adurl|d|domain|event|redirect_?u[rl][il])=((?:https?(?::|%3A)|a1aHR0c|aHR0c|[\w-]+\.)[^&#]+)", rest, re.I)
+    if not hit:
+        hit = re.search(r"/(https?(?:%3A|:)%2F[^&#?/]+)", rest, re.I)  # Cisco and Amazon
+        return unquote(hit[1]) if hit else ""
+    value = hit[1]
+    if value.startswith(("a1aHR0c", "aHR0c")):  # the same link in other letters
+        letters = value.removeprefix("a1").replace("-", "+").replace("_", "/")
+        return _decode(letters.encode("latin-1", "replace"), "base64").decode("utf-8", "replace")
+    value = unquote(value)
+    if re.match(r"https?:", value, re.I):
+        return value
+    return "https://" + value if re.search(r"[?&](?:d|domain)=", hit[0], re.I) and re.fullmatch(r"[\w-]+(\.[\w-]+)+", value) else ""
+
+
+def open_up(url, label="", depth=0):
     """Finds the server that a link leads to, the way a browser does it."""
     url = re.sub(r"[\t\r\n]", "", url).strip()[:8000]
     hit = re.match(r"https?:[/\\]*([^/\\?#]*)([^#]*)", url, re.I)
@@ -178,18 +234,14 @@ def _open_up(url, label="", depth=0):
     rest = hit[2]
     if depth < 3:  # filters and Google put the real link inside another one
         real = ""
-        if host.endswith("safelinks.protection.outlook.com"):
-            real = re.search(r"[?&]url=([^&]+)", rest, re.I)
-            real = real and unquote(real[1])
-        elif host == "urldefense.com" or host == "urldefense.proofpoint.com":
+        if host == "urldefense.com" or host == "urldefense.proofpoint.com":
             new = re.search(r"/v3/__(.+?)__;", rest)
             old = re.search(r"[?&]u=([^&]+)", rest)
             real = new[1] if new else unquote(old[1].replace("-", "%").replace("_", "/")) if old else ""
-        elif re.fullmatch(r"(www\.)?google\.[a-z.]{2,6}", host):
-            real = re.search(r"^[/\\]+url\?(?:[^#]*&)?(?:q|url)=(https?[^&]+)", rest, re.I)
-            real = real and unquote(real[1])
+        elif AROUND_LINKS.fullmatch(host):
+            real = _inside(rest)
         if real:
-            return _open_up(real, label, depth + 1) or Link(host, label)
+            return open_up(real, label, depth + 1) or Link(host, label)
     if not host or len(host) > 255:
         return None
     return Link(host, label, unquote(front)[:100] if at else "")

@@ -1,0 +1,3 @@
+# The people that Sam deals with: one address in each line.
+anna@marineships.example
+mei@harbour.example, Mei Harbour

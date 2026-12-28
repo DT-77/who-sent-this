@@ -66,7 +66,14 @@ fake-28-shared-file.eml,fake,clear,"A made-up file sharing service, set up corre
 fake-29-direct-send.eml,fake,fake,"Your own company's address, handed to Microsoft 365 by a stranger"
 fake-30-quarantine.eml,fake,fake,"A shop's address, and its owner wants such emails in the spam folder"
 fake-31-hidden-link.eml,fake,fake,"A login link that starts with the bank's name, but opens another place"
-fake-32-program.eml,fake,fake,"An invoice that is really a program"
+fake-32-program.eml,fake,fake,An invoice that is really a program
 fake-33-random-letters.eml,fake,careful,"A prize from its own address, with random letters against filters"
-honest-33-newsletter-clicks.eml,honest,clear,"A shop newsletter that counts clicks through another company"
-honest-34-sent-on.eml,honest,clear,"A colleague who sends a strange email on as an attachment"
+honest-33-newsletter-clicks.eml,honest,clear,A shop newsletter that counts clicks through another company
+honest-34-sent-on.eml,honest,clear,A colleague who sends a strange email on as an attachment
+fake-34-supplier.eml,fake,fake,A copied supplier with a new bank account. One letter i is an l
+fake-35-boss-gift-cards.eml,fake,fake,"""Your boss"" from a strange address, who needs gift cards"
+fake-36-code-to-scan.eml,fake,fake,"A login page in a QR code, with the bank's name in front"
+fake-37-taken-over-supplier.eml,fake,careful,"A real supplier's mailbox that a thief took over, with a new bank account"
+honest-35-same-bank.eml,honest,clear,A supplier who says that the bank account stays the same
+honest-36-ticket.eml,honest,clear,A ticket with a QR code of the theatre
+honest-37-new-bank.eml,honest,careful,A supplier who really has a new bank account

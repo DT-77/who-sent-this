@@ -8,6 +8,8 @@ import unicodedata
 from dataclasses import dataclass, field
 from email.header import decode_header
 
+from . import outlook
+
 MAX_FILE = 25 * 1024 * 1024
 MAX_BYTES = 256 * 1024   # of the headers
 MAX_HEADERS = 500
@@ -59,6 +61,11 @@ class Address:
 def load(stream):
     """Reads a whole email from an open binary file."""
     data = stream.read(MAX_FILE)
+    if data.startswith(outlook.MAGIC):
+        try:
+            return outlook.convert(data)
+        except outlook.Damaged:
+            raise NotAnEmail("This looks like an Outlook .msg file, but it's damaged or isn't an email.") from None
     if data[:2] in (b"\xff\xfe", b"\xfe\xff"):  # what Windows PowerShell writes
         data = data.decode("utf-16", "replace").encode("utf-8")
     return data.removeprefix(b"\xef\xbb\xbf")
@@ -71,9 +78,6 @@ def read(stream):
 
 
 def parse(data, cut=False):
-    if data.startswith(b"\xd0\xcf\x11\xe0"):
-        raise NotAnEmail("This is an Outlook .msg file. Copy the internet headers out of "
-                         "Outlook and paste them, or save the email as .eml.")
     text = _decode(data)
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     while lines and not lines[0].strip():

@@ -1,0 +1,24 @@
+Delivered-To: sam@harbour.example
+Return-Path: <mei.office@quickpost.example>
+Received: from mail.quickpost.example (mail.quickpost.example. [203.0.113.82])
+        by mx.google.com with ESMTPS id a1si802 for <sam@harbour.example>;
+        Mon, 21 Dec 2026 01:00:04 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@quickpost.example header.s=s1;
+       spf=pass smtp.mailfrom=mei.office@quickpost.example;
+       dmarc=pass (p=REJECT) header.from=quickpost.example
+From: "Mei Harbour" <mei.office@quickpost.example>
+To: sam@harbour.example
+Subject: Are you there?
+Date: Mon, 21 Dec 2026 09:00:00 +0000
+Message-ID: <802@id.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Sam,
+
+I am in a meeting and can't talk. I need you to buy five gift cards for
+our clients today. Send me photos of the cards with the codes.
+
+Mei
+Sent from my phone

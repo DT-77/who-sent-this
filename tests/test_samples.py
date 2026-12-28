@@ -55,6 +55,8 @@ class Samples(unittest.TestCase):
                 self.assertRegex(domain, r"\.(example|test|invalid)$", path.name)
             for name in re.findall(r"\b(?:[\w-]+\.)+(?:com|net|org|sg|io)\b", text):
                 self.assertRegex(name, servers, path.name)
+        for path in Path(__file__).parent.glob("*.py"):  # somebody could own such a mailbox
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"\w@(gmail|outlook|hotmail|yahoo|icloud)\.", path.name)
 
     def test_pages_hold_nothing_from_the_email(self):
         allowed = set("html head meta title style body p h1 h2 h3 b dl dt dd ul li article em "

@@ -1,6 +1,7 @@
 # Names that belong to one company, one company per line. iCloud may write from
 # apple.com, for example. No free mail services here, because anyone can use those.
 apple.com icloud.com
+dbs.com dbs.com.sg posb.com.sg
 docusign.com docusign.net
 facebook.com facebookmail.com instagram.com meta.com metamail.com whatsapp.com
 google.com youtube.com

@@ -68,6 +68,23 @@ samsclub.com
 sephora.com
 statefarm.com
 verizon.com
+grab.com
+lazada.sg
+singaporeair.com
+changiairport.com
+iras.gov.sg
+cpf.gov.sg
+hdb.gov.sg
+lta.gov.sg
+starhub.com
+posb.com.sg
+carousell.sg
+fairprice.com.sg
+ninjavan.co
+myrepublic.net
+sc.com
+maybank.com
+
 # Real second names of the companies above, so they are not called look-alikes.
 docusign.net
 facebookmail.com
@@ -75,3 +92,5 @@ googlemail.com
 microsoftonline.com
 shopee.com
 verizon.net
+lazada.com
+carousell.com

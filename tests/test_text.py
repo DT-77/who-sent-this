@@ -35,10 +35,10 @@ class Links(unittest.TestCase):
             "https://www.google.com/url?sa=t&q=https%3A%2F%2Fa.example": "a.example",
         }.items():
             with self.subTest(url):
-                self.assertEqual(text._open_up(url).host, host)
+                self.assertEqual(text.open_up(url).host, host)
         for url in ("mailto:a@b.example", "javascript:alert(1)", "", "https://", "//a.example"):
             with self.subTest(url):
-                self.assertIsNone(text._open_up(url))
+                self.assertIsNone(text.open_up(url))
 
     def test_a_name_in_front_of_the_real_place(self):
         self.assertEqual(titles(page('<a href="https://paypal.com@evil.example/x">Log in</a>')),
@@ -131,7 +131,7 @@ class EarlierEmail(unittest.TestCase):
         self.assertFalse(self.changed(self.email("+0200")))  # summer time
         self.assertFalse(self.changed(self.email("-0800")))  # a journey
         self.assertTrue(self.changed(self.email("-0800", "Roundcube Webmail")))
-        self.assertTrue(self.changed(self.email("-0800", more="Reply-To: jo@gmail.com\n")))
+        self.assertTrue(self.changed(self.email("-0800", more="Reply-To: jo@freemail.example\n")))
         self.assertFalse(self.changed(self.email("-0800", "Roundcube Webmail"), self.email(sender="x@y.example")))
 
 

@@ -1,0 +1,25 @@
+# Government offices and other names that fake emails copy, but that Wikidata's list of
+# companies doesn't have. The name without spaces, then the real website.
+inlandrevenueauthorityofsingapore iras.gov.sg
+inlandrevenueauthoritysingapore iras.gov.sg
+centralprovidentfundboard cpf.gov.sg
+centralprovidentfund cpf.gov.sg
+cpfboard cpf.gov.sg
+ministryofmanpower mom.gov.sg
+ministryofhealthsingapore moh.gov.sg
+landtransportauthority lta.gov.sg
+housingdevelopmentboard hdb.gov.sg
+immigrationcheckpointsauthority ica.gov.sg
+singaporepoliceforce police.gov.sg
+singaporecustoms customs.gov.sg
+cybersecurityagencyofsingapore csa.gov.sg
+monetaryauthorityofsingapore mas.gov.sg
+changiairport changiairport.com
+changiairportgroup changiairport.com
+spgroup spgroup.com.sg
+hmrevenueandcustoms hmrc.gov.uk
+hmrevenuecustoms hmrc.gov.uk
+internalrevenueservice irs.gov
+socialsecurityadministration ssa.gov
+australiantaxationoffice ato.gov.au
+canadarevenueagency canada.ca

@@ -1,5 +1,6 @@
 """Compares domain names: who owns them, and do they look alike?"""
 
+import datetime
 import functools
 import re
 import unicodedata
@@ -79,8 +80,58 @@ def known_names():
 
 @functools.lru_cache(None)
 def companies():
-    """deutschebank -> db.com, for the long list from Wikidata."""
-    return dict(line.split() for line in _lines("company-names.txt"))
+    """deutschebank -> db.com, for the long list from Wikidata and a few offices."""
+    return dict(line.split() for name in ("company-names.txt", "offices.txt") for line in _lines(name))
+
+
+@functools.lru_cache(None)
+def lists_from():
+    """The day of the long list, which its first lines give."""
+    top = (DATA / "company-names.txt").read_text(encoding="utf-8")[:1000]
+    hit = re.search(r"Wikidata, (\d{1,2} \w+ \d{4})", top)
+    return datetime.datetime.strptime(hit[1], "%d %B %Y").date() if hit else None
+
+
+class Index:
+    """Finds look-alikes among thousands of names, without comparing with each of them.
+
+    The long list has many small and short names, so only the clear tricks count."""
+
+    def __init__(self, sites):
+        self.sites = {owner(site) for site in sites}
+        self.labels, self.shapes = {}, {}
+        for site in sorted(self.sites, reverse=True):
+            label = _split(site)[0]
+            self.labels[label] = site
+            self.shapes[shape(label)] = site
+
+    def find(self, domain, words=True):
+        """Returns (the real name, the reason) or None. Without words, name-login and such don't count."""
+        name, ending = _split(domain)
+        if not name or owner(domain) in self.sites or name in self.labels:
+            return None
+        site = self.shapes.get(shape(name))
+        # Four letters are too few to say much, except if everything else is the same.
+        if site and (len(name) > 4 or len(name) == 4 and ending in ("com", _split(site)[1])):
+            return site, "it swaps letters for others that look the same"
+        front = readable(domain).split(".")[:-len(ending.split(".")) - 1]
+        for start in range(len(front)):
+            for size in (2, 3):
+                site = ".".join(front[start:start + size])
+                if size == 2 and front[start + 1:start + 2] == ["com"]:  # lidl.com, if we only know lidl.de
+                    site = self.labels.get(front[start], site)
+                if site in self.sites and len(front[start]) > 2:
+                    return site, f"it has \"{site}\" in front, but it belongs to {owner(domain)}"
+        first, _, last = name.rpartition("-")
+        for word, other in ((last, first), (first, last)):
+            if words and word in LURES and len(other) > 3 and other in self.labels:
+                return self.labels[other], f"it adds the word \"{word}\" to the name"
+        return None
+
+
+@functools.lru_cache(None)
+def company_index():
+    return Index(companies().values())
 
 
 @functools.lru_cache(None)

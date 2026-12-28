@@ -5,7 +5,7 @@ import textwrap
 from html import escape
 
 from .headers import show
-from .judge import GOOD, NOTE, STRONG, TODO, WEAK
+from .judge import GOOD, NOTE, STRONG, WEAK
 
 LABELS = {STRONG: "Strong", WEAK: "Weak", GOOD: "Good", NOTE: "Note"}
 
@@ -97,7 +97,7 @@ def as_text(report):
     if report.route.results:
         write("The check results: " + report.route.why, "  ")
     out += ["", "WHAT TO DO", ""]
-    for step in TODO[report.answer]:
+    for step in report.todo:
         write(step, "  - ")
     out += ["", "KEEP IN MIND", ""]
     for limit in report.limits:
@@ -131,7 +131,7 @@ def as_html(report, source=""):
 </dl>
 <h2>What to do</h2>
 <ul>"""]
-    out += [f"<li>{e(step)}</li>" for step in TODO[report.answer]]
+    out += [f"<li>{e(step)}</li>" for step in report.todo]
     out.append("</ul>\n<h2>Why</h2>")
     for f in report.of(STRONG, WEAK, GOOD):
         out.append(f'<article class="{f.strength}"><h3><em>{LABELS[f.strength]}</em> {e(f.title)}</h3>'
@@ -168,7 +168,7 @@ def as_json(report):
         "mail_service": show(report.route.service, 100),
         "entry_ip": report.route.entry.ip if report.route.entry else "",
         "believed_results": [f"{r.method}={r.result}" for r in report.route.results],
-        "asked_about": report.asked or [],
+        "asked_about": report.asked or [], "what_to_do": report.todo,
         "findings": [{"strength": f.strength, "title": f.title, "text": f.text,
                       "maybe": f.maybe, "proof": f.proof} for f in report.findings],
     }, indent=2, ensure_ascii=True)

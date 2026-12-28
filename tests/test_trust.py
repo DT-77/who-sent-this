@@ -96,6 +96,11 @@ class Names(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(self.answer(name, extra="Cc: x@selea.example\n"), "clear")
 
+    def test_a_program_named_after_github(self):  # found in the second fair test
+        for name in ("Northbank GitHub Bot (Jira)", "github-actions[bot] (via GitHub)"):
+            found = judge.read(f"From: \"{name}\" <jira@northbank.example>\nSubject: x\n\nHi".encode()).findings
+            self.assertFalse([f.title for f in found if f.strength == "weak"], name)
+
     def test_one_company_with_two_names(self):
         self.assertEqual(self.answer("iCloud", "noreply@email.apple.com"), "clear")
         self.assertEqual(self.answer("Facebook", "a@facebookmail.com"), "clear")

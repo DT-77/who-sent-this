@@ -1,5 +1,44 @@
 # What it gets right and wrong
 
+## Copied suppliers, money, QR codes and files
+
+These checks were added in the evening of 27 December 2026. Police reports describe how companies lose money to emails: a supplier's address with one wrong letter, a new bank account, and a boss who needs gift cards. The version before noticed little of that.
+
+"Before" is the version of that afternoon. All emails were tested without internet. **Each try used honest emails from mailing lists that were new to the rules:**
+
+| Honest emails | Emails | Looks fake | Be careful, before | Be careful, now | What went wrong |
+|---|---|---|---|---|---|
+| First try | 1,500 | 0 | 21 (1.4%) | 30 (2.0%) | Links to mail-archive.com were called a copy of archive.today |
+| Second try, 24 other lists | 1,500 | 0 | 130 (8.7%) | 130 (8.7%) | "GitHub Bot" in the name of a project's own program was called a copy of GitHub |
+| Third try, 34 other lists | 1,500 | 0 | 77 (5.1%) | **1 (0.1%)** | |
+
+Each mistake was fixed before the next try. With both fixes, the first set gets 21 warnings and the second 3. The other set of honest list emails, which was used to build the rules, gets 18 in 1,000.
+
+**Phishing emails that were not used to build these checks.** Some of them had been used earlier, for the older rules about the hidden lines, so both versions may look a little too good here:
+
+| | Emails | Looks fake | Be careful | Can't tell | Address is real |
+|---|---|---|---|---|---|
+| From 2026, before | 1,500 | 152 (10%) | 1,289 (86%) | 0 | 59 (4%) |
+| From 2026, now | 1,500 | 679 (45%) | 762 (51%) | 0 | 59 (4%) |
+| From 2026 without Microsoft's mark, before | 1,500 | 152 (10%) | 1,126 (75%) | 16 (1%) | 206 (14%) |
+| From 2026 without Microsoft's mark, now | 1,500 | 679 (45%) | 602 (40%) | 16 (1%) | 203 (14%) |
+| Older, before | 1,500 | 184 (12%) | 1,186 (79%) | 7 | 123 (8%) |
+| Older, now | 1,500 | 378 (25%) | 1,004 (67%) | 6 | 112 (7%) |
+
+- **What changed:** many scams went from "Be careful" to "Looks fake", because small signs from the sender and from the text now count together. Hardly any more scams are noticed than before.
+- **One habit does much of the work.** Of the 679, 482 begin with random letters, a trick against spam filters.
+- **Private mailboxes from PhishPLENS:** of 56 honest emails, 0 are called fake and 2 get a warning, as before. Of 43 phishing emails, 12 instead of 3 are called fake. These emails had been used to build the rules.
+- **After this test,** 1,225 names were added to the company list and 556 were taken out, mostly towns. The same emails were run once more: nothing changed for the honest ones, and two more scams got a warning.
+
+**The parts, one by one:**
+
+- **New bank account:** there is no public collection of real emails from fake suppliers, so nobody can say how many it finds. The [Enron emails](https://www.cs.cmu.edu/~enron/) show the wrong warnings: in 49,994 real office emails that were never used to build the rule, it was found 9 times. Seven were about a changed account. Two spoke of "a chunk of change in my bank account", which is fixed. A request for gift cards was never found.
+- **A real supplier who changes the bank gets a warning too.** A thief in the supplier's own mailbox writes the same sentence, so only a call can tell them apart.
+- **QR codes:** 700 made-up codes of every size, with logos, in colour, turned and resized, were all read, the same as by the program [ZXing](https://github.com/zxing-cpp/zxing-cpp). In 14,180 real scams, only three pictures with a readable code were found, so this is hardly tested on real ones.
+- **PDFs:** in 118 PDFs from real scams, it found 813 links. It missed 12 servers that the program [pypdf](https://github.com/py-pdf/pypdf) found, nearly all in one file with hundreds of links, because it stops after 300.
+- **Outlook files:** 68 `.msg` files from the test folders of open-source mail programs gave the same 13,196 pieces as the program [olefile](https://github.com/decalage2/olefile). 3,779 damaged copies didn't crash it, and the slowest took 1.8 seconds.
+- **Look-alikes of 11,500 companies:** among the 300,000 most visited websites, 82 were called a look-alike. Some of them are bad, and most are not. With a list of 18,000 companies it was 122, bing.com was one of them, and only two more scams in 1,200 were found. So the shorter list stayed.
+
 ## Links, text, company names and `--online`
 
 These checks were added last, on 27 December 2026. They were built on 2,192 phishing emails from 2026, 2,000 emails from mailing lists, and the private emails below.
@@ -186,8 +225,8 @@ The look-alike rule was run on the [Tranco list](https://tranco-list.eu/) of the
 
 | | Looks fake | Be careful | Can't tell | Address is real |
 |---|---|---|---|---|
-| 34 honest emails | 3 | 7 | 2 | 22 |
-| 33 fake emails | 18 | 9 | 2 | 4 |
+| 37 honest emails | 3 | 8 | 2 | 24 |
+| 37 fake emails | 21 | 10 | 2 | 4 |
 
 ### Honest emails
 
@@ -227,6 +266,9 @@ The look-alike rule was run on the [Tranco list](https://tranco-list.eu/) of the
 | honest-32-charity-tool* | A charity that uses a free mailbox for answers | Be careful |
 | honest-33-newsletter-clicks* | A shop newsletter that counts clicks through another company | Address is real |
 | honest-34-sent-on* | A colleague who sends a strange email on as an attachment | Address is real |
+| honest-35-same-bank* | A supplier who says that the bank account stays the same | Address is real |
+| honest-36-ticket* | A ticket with a QR code of the theatre | Address is real |
+| honest-37-new-bank* | A supplier who really has a new bank account | Be careful |
 
 ### Fake emails
 
@@ -265,6 +307,10 @@ The look-alike rule was run on the [Tranco list](https://tranco-list.eu/) of the
 | fake-31-hidden-link* | A login link that starts with the bank's name, but opens another place | Looks fake |
 | fake-32-program* | An invoice that is really a program | Looks fake |
 | fake-33-random-letters* | A prize from its own address, with random letters against filters | Be careful |
+| fake-34-supplier* | A copied supplier with a new bank account. One letter i is an l | Looks fake |
+| fake-35-boss-gift-cards* | "Your boss" from a strange address, who needs gift cards | Looks fake |
+| fake-36-code-to-scan* | A login page in a QR code, with the bank's name in front | Looks fake |
+| fake-37-taken-over-supplier* | A real supplier's mailbox that a thief took over, with a new bank account | Be careful |
 
 ### Broken emails
 
