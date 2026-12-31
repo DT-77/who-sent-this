@@ -143,5 +143,7 @@ footer p { margin-top: 14px; }
   .mail .top, .mail .body { padding-left: 16px; padding-right: 16px; }
   .mail .raw { margin: 0 16px 16px; } .clues { padding: 0 16px 16px; }
 }
+/* iPhones zoom in when you tap a box with text smaller than 16px. */
+@media (max-width: 860px), (pointer: coarse) { textarea { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .part::before, .sheet::before { forced-color-adjust: none; } }
